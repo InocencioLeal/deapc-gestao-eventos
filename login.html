@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <main class="inscricao" style="max-width: 600px;">
+        <h1>Login</h1>
+        <p>Inicie sessao para aceder a plataforma de gestao de eventos.</p>
+
+        <form method="post" action="login.php" data-js-validate>
+            <div class="campo">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required
+                       data-error-required="Indique o username.">
+            </div>
+
+            <div class="campo">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required
+                       data-error-required="Indique a password.">
+            </div>
+
+            <div class="campo">
+                <button type="submit" class="btn">Entrar</button>
+            </div>
+        </form>
+    </main>
+    <script src="scripts/w3.js"></script>
+</body>
+</html>
+

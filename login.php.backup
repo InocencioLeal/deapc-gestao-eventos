@@ -1,0 +1,106 @@
+<?php
+/**
+ * DEAPC - Guião W2
+ * Autenticação e registo do último acesso.
+ */
+
+// 1) Ativação de erros no topo e início de sessão
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+session_start();
+
+$mensagem = '';
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    // 2) Receber username e password via POST
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    if ($username === '' || $password === '') {
+        $mensagem = 'Erro: username e password são obrigatórios.';
+    } else {
+        try {
+            // 3) Ligar à base de dados aplicacao.db e procurar utilizador
+            $dbPath = __DIR__ . DIRECTORY_SEPARATOR . 'aplicacao.db';
+            $db = new SQLite3($dbPath);
+            $db->exec('PRAGMA foreign_keys = ON;');
+
+            $stmt = $db->prepare('SELECT id, username, password, ultimo_acesso FROM utilizadores WHERE username = :username LIMIT 1');
+            $stmt->bindValue(':username', $username, SQLITE3_TEXT);
+            $res = $stmt->execute();
+            $user = $res ? $res->fetchArray(SQLITE3_ASSOC) : false;
+
+            if ($user === false || $user === null) {
+                $mensagem = 'Erro: credenciais inválidas (utilizador não encontrado).';
+            } else {
+                // 4) Validar password com password_verify
+                if (!password_verify($password, $user['password'])) {
+                    $mensagem = 'Erro: credenciais inválidas (password incorreta).';
+                } else {
+                    // 5) Password válida: guardar username na sessão e atualizar ultimo_acesso
+                    $_SESSION['username'] = $user['username'];
+                    $_SESSION['utilizador_id'] = (int) $user['id']; // necessário para as páginas protegidas (dashboard/detalhes)
+
+                    $agora = date('Y-m-d H:i:s');
+                    $update = $db->prepare('UPDATE utilizadores SET ultimo_acesso = :ultimo_acesso WHERE id = :id');
+                    $update->bindValue(':ultimo_acesso', $agora, SQLITE3_TEXT);
+                    $update->bindValue(':id', (int) $user['id'], SQLITE3_INTEGER);
+                    $ok = $update->execute();
+
+                    if ($ok === false) {
+                        $mensagem = 'Login efetuado, mas falhou ao registar o último acesso: ' . $db->lastErrorMsg();
+                    } else {
+                        $mensagem = 'Sucesso: login efetuado. Último acesso atualizado para ' . $agora . '.';
+                    }
+                }
+            }
+        } catch (Throwable $e) {
+            $mensagem = 'Erro ao processar o login: ' . $e->getMessage();
+        }
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <main class="inscricao" style="max-width: 600px;">
+        <h1>Login</h1>
+        <p>Autenticação simples contra a base de dados `aplicacao.db`.</p>
+
+        <?php if ($mensagem !== ''): ?>
+            <p class="mensagem <?= str_starts_with($mensagem, 'Sucesso') ? 'mensagem-sucesso' : 'mensagem-erro' ?>">
+                <?= htmlspecialchars($mensagem) ?>
+            </p>
+        <?php endif; ?>
+
+        <form method="post" action="login.php" data-js-validate>
+            <div class="campo">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required
+                       data-error-required="Indique o username."
+                       value="<?= htmlspecialchars($_POST['username'] ?? '') ?>">
+            </div>
+
+            <div class="campo">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required
+                       data-error-required="Indique a password.">
+            </div>
+
+            <div class="campo">
+                <button type="submit" class="btn">Entrar</button>
+            </div>
+        </form>
+    </main>
+    <script src="scripts/w3.js"></script>
+</body>
+</html>
+

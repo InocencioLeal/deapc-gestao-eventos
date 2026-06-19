@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registo</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <main class="inscricao" style="max-width: 600px;">
+        <h1>Registo</h1>
+        <p>Crie a sua conta para aceder a plataforma de gestao de eventos.</p>
+
+        <form method="post" action="registo.php" data-js-validate>
+            <div class="campo">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required
+                       data-error-required="Indique um username.">
+            </div>
+
+            <div class="campo">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required minlength="6"
+                       data-error-required="Indique uma password."
+                       data-error-minlength="A password deve ter pelo menos 6 caracteres.">
+            </div>
+
+            <div class="campo">
+                <button type="submit" class="btn">Submeter</button>
+            </div>
+        </form>
+    </main>
+    <script src="scripts/w3.js"></script>
+</body>
+</html>
+
